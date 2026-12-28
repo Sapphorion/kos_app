@@ -514,7 +514,7 @@ function preview(){const s=readPlan(),r=$('res');if(bad(s)){r.innerHTML='';retur
   r.className='note';r.innerHTML=`<b style="font-size:22px">${k(z.t)} a day</b><br>You burn about ${k(z.b)}${d>20?`, so that is a deficit of ${k(d)}. Roughly ${wks} weeks to ${esc(s.goal)} kg, usually a bit longer as loss slows down.`:', so this holds you steady.'}${z.capped?' Your pace was eased to keep the target at a sensible level.':''}`}
 
 // ---- move ----
-// id|name|pattern|kit (b body, d dumbbells, g gym)|level (0 gentle,1 new,2 regular)|avoid (k knee,b back,f floor,o arms high,h strain,l balance)|unit (r reps,s seconds,m minutes)|low|high|how
+// id|name|pattern|kit (b body, d dumbbells, k kettlebell, g gym)|level (0 gentle,1 new,2 regular)|avoid (k knee,b back,f floor,o arms high,h strain,l balance)|unit (r reps,s seconds,m minutes)|low|high|how
 const XS=`sts|Chair sit to stand|squat|b|0||r|6|12|Sit tall near the front of a firm chair, stand up, then lower slowly. Use your hands if you need to.
 bsq|Bodyweight squat|squat|b|1|k|r|8|15|Feet shoulder width, sit back and down as far as is comfortable, push up through your heels.
 gob|Goblet squat|squat|d|1|k|r|8|12|Hold one dumbbell at your chest and squat between your knees with your chest up.
@@ -578,20 +578,71 @@ hms|Seated hamstring stretch|mob|b|0||s|20|30|One leg out straight, heel down, l
 wke|Easy walk|cardio|b|0||m|10|30|You should be able to chat the whole way. Pick a flat route.
 wkb|Brisk walk|cardio|b|1||m|20|45|Fast enough to breathe harder, but you can still talk.
 wki|Walk with faster bursts|cardio|b|1||m|20|35|Five easy minutes, then one minute fast and two easy, then cool down.
-bks|Steady bike|cardio|g|1||m|20|45|A pace you could hold while speaking in short sentences.
-bki|Bike intervals|cardio|g|2|h|m|20|30|Five easy minutes, then 30 seconds hard and 90 seconds easy, then cool down.`.split('\n').map(l=>{const a=l.split('|');return{i:a[0],n:a[1],pt:a[2],kit:a[3],lv:+a[4],no:a[5],u:a[6],lo:+a[7],hi:+a[8],how:a[9]}}),XB=Object.fromEntries(XS.map(x=>[x.i,x]));
+bks|Steady bike|cardio|b|1||m|20|45|A pace you could hold while speaking in short sentences.
+bki|Bike intervals|cardio|b|2|h|m|20|30|Five easy minutes, then 30 seconds hard and 90 seconds easy, then cool down.
+kgs|Kettlebell goblet squat|squat|k|1|k|r|8|12|Hold the bell by the horns at your chest, sit down between your knees, chest up.
+kfr|Kettlebell front-rack squat|squat|k|2|kb|r|6|10|Bell resting on one shoulder in the rack position, squat with your chest up. Swap sides each set.
+kdl|Kettlebell deadlift|hinge|k|1|b|r|8|12|Bell between your feet, push your hips back with a flat back, stand tall and squeeze.
+ksw|Kettlebell swing|hinge|k|2|bh|r|12|20|Hike the bell back between your legs, then snap your hips forward so it floats to chest height. The power comes from your hips, not your arms.
+kfp|Kettlebell floor press|push|k|1|of|r|8|12|Lie on your back with your elbow on the floor and press the bell straight up. Each arm.
+kop|Kettlebell overhead press|vpush|k|1|ob|r|6|10|Bell in the rack at your shoulder, ribs down, press straight up. Each arm.
+kpo|Kettlebell pullover|vpull|k|1|of|r|8|12|On your back, hold the bell by the horns and lower it behind your head with soft elbows, then bring it back over your chest.
+kro|Kettlebell row|pull|k|1||r|8|12|One hand on a bench or chair, flat back, pull the bell to your hip. Each arm.
+krl|Kettlebell reverse lunge|lunge|k|1|kl|r|8|12|Hold the bell at your chest, step back, lower the back knee, drive up. Each leg.
+ksl|Kettlebell single-leg deadlift|ham|k|2|bl|r|6|10|Hold a counter with your free hand if you need to. Hinge on one leg with the back leg reaching behind. Each side.
+kcr|Kettlebell calf raise|calf|k|1||r|12|20|Hold the bell at your side, rise onto your toes, pause, lower slowly.
+kcu|Kettlebell curl|bi|k|1||r|8|12|Hold it by the handle or the horns and keep your elbows still.
+kte|Kettlebell overhead triceps extension|tri|k|1|o|r|8|12|Hold it by the horns behind your head and straighten your elbows.
+khl|Kettlebell halo|delt|k|1|o|r|5|8|Circle the bell slowly around your head, close to it, in both directions.
+kca|Kettlebell suitcase carry|core|k|1||s|30|45|Hold a heavy bell in one hand and walk tall without leaning. Swap hands.
+krt|Kettlebell Russian twist|core|k|2|bf|r|8|12|Sit leaning back slightly and turn the bell from side to side, moving from your ribs.
+ktg|Kettlebell get-up, light|core|k|2|bfol|r|2|4|Slow and controlled, each side. Practise first with a shoe balanced on your fist.
+kws|Kettlebell swing intervals|cardio|k|2|bh|m|10|20|20 swings at the start of each minute, rest for the rest of it. Stop when your form slips.
+spk|Side plank|core|b|1|fh|s|15|40|On one elbow, hips lifted in a straight line. Each side. Drop to your knees to make it easier.
+bdg|Bird dog|core|b|1|f|r|6|10|On hands and knees, reach the opposite arm and leg out, pause, return. Each side.
+hlw|Hollow hold|core|b|2|fb|s|15|30|Lower back pressed down, arms and legs reaching away. Bend your knees to make it easier.
+rcr|Reverse crunch|core|b|1|fb|r|8|15|On your back, curl your knees towards your chest so your hips lift slightly.
+bcy|Bicycle crunch|core|b|1|fb|r|10|20|Slowly bring the opposite elbow and knee together. Both sides count as one.
+hpk|Hand to elbow plank|core|b|2|fh|s|30|60|30 seconds on your hands, then lower to your elbows for the rest without letting your hips drop.
+mcl|Mountain climbers|core|b|1|fh|r|20|40|Hands under your shoulders, drive your knees in turn and keep your hips level.
+smc|Side mountain climbers|core|b|2|fh|r|16|30|Drive each knee towards the opposite elbow.
+pst|Plank shoulder taps|core|b|1|fh|r|10|20|From a push-up position, tap each shoulder without letting your hips rock.
+hdp|Plank hip dips|core|b|1|fh|r|10|20|On your elbows, rotate to lower one hip towards the floor, then the other.
+dpt|Plank dumbbell pass-through|core|d|2|fh|r|8|12|In a hand plank, reach under and drag the weight to the other side. Your hips stay still.
+dsc|Suitcase carry|core|d|1||s|30|45|One heavy dumbbell, walk tall without leaning. Swap hands.
+ssr|Standing side reach|core|b|0||r|6|10|Stand tall and slide one hand down your side, then return. Both sides.
+stb|Seated tummy brace|core|b|0||s|10|20|Sit tall and gently tighten your tummy as if bracing for a cough. Keep breathing.
+wpk|Wall plank|core|b|0||s|15|30|Forearms on the wall, step your feet back until you lean in a straight line.
+sst|Side steps, holding a counter|agil|b|0||s|20|40|Step sideways along the counter and back, lifting your feet rather than shuffling.
+slb|One-leg balance|agil|b|1|l|s|20|40|Stand on one leg with a soft knee. Make it harder by turning your head slowly or closing your eyes near a wall. Each leg.
+str|One-leg star reach|agil|b|1|l|r|5|8|On one leg, tap the other foot forward, to the side and behind you, then return. Each leg.
+hwk|Heel-to-toe walk|agil|b|1|l|r|10|20|Walk in a straight line placing each heel right in front of the other toes. Count steps.
+lsh|Side shuffles|agil|b|1|k|s|20|30|Low and light on the balls of your feet, shuffle sideways and back without your feet clicking together.
+ffe|Fast feet|agil|b|1|h|s|15|30|Quick, light steps on the spot on the balls of your feet, like running in place on hot sand.
+car|Grapevine steps|agil|b|1|l|s|20|30|Step sideways, crossing one foot in front then behind. Go both ways.
+skp|Skipping|agil|b|1|kh|s|30|60|With a rope or without one, small bounces on the balls of your feet.
+lhp|Side-to-side line hops|agil|b|2|kl|r|10|20|Feet together, hop lightly over a line and back, landing softly.
+skh|Skater hops|agil|b|2|kl|r|8|12|Leap sideways onto one foot, pause and balance, then leap back. Each side.
+jog|Easy jog|cardio|b|1|kh|m|15|30|Slow enough to talk. Walk breaks are fine.
+jwi|Walk and jog intervals|cardio|b|1|k|m|20|30|Walk 2 minutes, jog 1 minute, repeat.
+run|Steady run|cardio|b|2|kh|m|20|40|A pace you can hold while speaking in short sentences.
+rni|Run intervals|cardio|b|2|kh|m|20|30|Ten easy minutes, then 1 minute fast and 2 easy, five times, then cool down.
+swm|Swimming, easy laps|cardio|b|1||m|20|40|Any stroke, with rests at the wall as needed.
+swi|Swimming intervals|cardio|b|2|h|m|20|30|One length hard, one easy. Rest at the wall whenever you need to.
+aqw|Water walking or aqua aerobics|cardio|b|0||m|15|30|Walk or move in waist to chest deep water. Gentle on the joints.
+bkg|Stationary bike, gentle|cardio|b|0||m|10|25|Light resistance, a pace you could hold all day.`.split('\n').map(l=>{const a=l.split('|');return{i:a[0],n:a[1],pt:a[2],kit:a[3],lv:+a[4],no:a[5],u:a[6],lo:+a[7],hi:+a[8],how:a[9]}}),XB=Object.fromEntries(XS.map(x=>[x.i,x]));
 const ST={strength:'Build strength',mix:'A bit of everything',cardio:'Fitter heart and lungs',gentle:'Gentle movement and balance'},CARE={heart:['Heart condition, pacemaker or other implant','ho'],bp:['High blood pressure','h'],knee:['Sore knees or hips','k'],back:['Sore back','b'],fall:['Unsteady, or worried about falling','l'],floor:['Getting up off the floor is hard','f'],preg:['Pregnant, or recently had a baby','fh']};
 const SL={FA:['Full body one','squat push pull hinge core calf'],FB:['Full body two','lunge vpull push ham core bi'],FC:['Full body three','hinge pull vpush quad core tri'],UA:['Upper body one','push pull vpush vpull bi tri'],LA:['Lower body one','squat ham lunge calf core quad'],UB:['Upper body two','vpull push pull delt tri bi'],LB:['Lower body two','hinge quad lunge ham calf core'],PS:['Push day','push vpush tri push core'],PL:['Pull day','vpull pull bi delt pull'],LG:['Leg day','squat hinge lunge ham calf core'],GS:['Chair strength','squat push pull ham calf core'],GB:['Balance and stretch','bal bal mob mob mob bal'],C1:['Steady cardio','cardio'],C2:['Cardio with bursts','cardio'],C3:['Easy cardio','cardio']};
 const careful=m=>(m.care?.heart||m.care?.preg)&&!m.ok,soft=m=>careful(m)||m.style==='gentle';
 function bans(m){return Object.keys(CARE).filter(k=>m.care?.[k]).map(k=>CARE[k][1]).join('')}
-function choices(pt,m){const no=bans(m),g=soft(m),kits=m.place==='gym'?'gdb':m.place==='db'?'db':'b',ok=XS.filter(x=>x.pt===pt&&kits.includes(x.kit)&&![...x.no].some(c=>no.includes(c))&&(g?x.lv===0:x.lv<=(m.lvl==='new'?1:2)));
+function choices(pt,m){const no=bans(m),g=soft(m),kits={gym:'gdkb',db:'db',kb:'kb',dk:'dkb'}[m.place]||'b',ok=XS.filter(x=>x.pt===pt&&kits.includes(x.kit)&&![...x.no].some(c=>no.includes(c))&&(g?x.lv===0:x.lv<=(m.lvl==='new'?1:2)));
   return ok.sort((a,b)=>kits.indexOf(a.kit)-kits.indexOf(b.kit)||(m.lvl==='reg'?b.lv-a.lv:(a.lv===0)-(b.lv===0)||a.lv-b.lv))}
 function sessions(m){const d=m.days,r=(a)=>Array.from({length:d},(_,i)=>a[i%a.length]);
   const ks=soft(m)?r(['GS','C3','GB']):m.style==='strength'?({2:['FA','FB'],3:['FA','FB','FC'],4:['UA','LA','UB','LB'],5:['PS','PL','LG','UB','LB']}[d]||['FA','FB']):m.style==='cardio'?r(['C1','C2','FA','C3']):r(['FA','C1','FB','C2']);
   const max={15:3,30:4,45:5,60:6}[m.min]||4;
   return ks.map((k,j)=>{const[n,pat]=SL[k],used=[],ex=[],key=k+j;
-    if(pat==='cardio'){const l=choices('cardio',m),w=k==='C2'?l.find(x=>/i$/.test(x.i)):k==='C3'?l.find(x=>x.i==='wke'):l.find(x=>/^(bks|wkb)$/.test(x.i));const c=w||l[0]||XB.wke;ex.push(m.sw?.[key+'c']||c.i)}
-    else pat.split(' ').slice(0,max).forEach((p,q)=>{const l=choices(p,m).filter(x=>!used.includes(x.i)),s=m.sw?.[key+q],t=l.find(x=>x.i===s)||l[0];if(t){used.push(t.i);ex.push(t.i)}});
+    if(pat==='cardio'){const l=choices('cardio',m),want=k==='C2'?(m.place==='gym'?'bki':'wki'):k==='C3'?'wke':(m.place==='gym'?'bks':'wkb'),c=l.find(x=>x.i===want)||l.find(x=>x.i==='wke')||l[0]||XB.wke,sw=l.find(x=>x.i===m.sw?.[key+'0']);ex.push((sw||c).i)}
+    else(m.feet?'agil '+pat:pat).split(' ').slice(0,max).forEach((p,q)=>{const l=choices(p,m).filter(x=>!used.includes(x.i)),s=m.sw?.[key+q],t=l.find(x=>x.i===s)||l[0];if(t){used.push(t.i);ex.push(t.i)}});
     return{key,k,n:pat==='cardio'?XB[ex[0]]?.n||n:n,ex,cardio:pat==='cardio'}}).filter(x=>x.ex.length)}
 const days=()=>Object.keys(D).filter(k=>k.startsWith('d-')).sort(),works=()=>days().flatMap(k=>ent(k.slice(2)).filter(e=>e.k==='x').map(e=>({...e,d:k.slice(2)})));
 const monday=s=>{const[a,b,c]=s.split('-').map(Number);return shift(s,-((new Date(a,b-1,c).getDay()+6)%7))};
@@ -606,8 +657,9 @@ function block(i,name){const b=XB[i]||{i,n:name||i,u:'r',lo:8,hi:12,how:'',kit:'
 function begin(n,key,ids){live={n,key,at:Date.now(),x:ids.map(i=>Array.isArray(i)?block(i[0],i[1]):block(i))};keepLive();view='move';document.activeElement?.blur();render();scrollTo(0,0)}
 function moveForm(){const m=D.move||{style:'mix',lvl:'new',place:'home',days:3,min:30};
   return`<form id="mf" class="f" novalidate><div><h2>${D.move?'My workout setup':'What suits you?'}</h2><p class="s">Your suggestions come from these answers, so everyone who uses Kos gets their own.</p></div>
-  <label>What do you want most?<select id="mst">${opt(ST,m.style)}</select></label><label>How active are you now?<select id="mlv">${opt({new:'New to it, or getting back into it',some:'I move now and then',reg:'I train regularly'},m.lvl)}</select></label><label>Where will you do it?<select id="mpl">${opt({home:'At home, no equipment',db:'At home with dumbbells',gym:'At a gym'},m.place)}</select></label>
+  <label>What do you want most?<select id="mst">${opt(ST,m.style)}</select></label><label>How active are you now?<select id="mlv">${opt({new:'New to it, or getting back into it',some:'I move now and then',reg:'I train regularly'},m.lvl)}</select></label><label>Where will you do it?<select id="mpl">${opt({home:'At home, no equipment',db:'At home with dumbbells',kb:'At home with a kettlebell',dk:'At home with dumbbells and a kettlebell',gym:'At a gym'},m.place)}</select></label>
   <div class="two"><label>Days a week<select id="mdy">${opt({2:'2 days',3:'3 days',4:'4 days',5:'5 days'},m.days)}</select></label><label>Time each<select id="mmn">${opt({15:'15 minutes',30:'30 minutes',45:'45 minutes',60:'60 minutes'},m.min)}</select></label></div>
+  <label class="tick"><input type="checkbox" id="mft" ${m.feet?'checked':''}>Start sessions with balance and footwork</label>
   <fieldset><legend>Anything to work around?</legend>${Object.entries(CARE).map(([k,[n]])=>`<label class="tick"><input type="checkbox" id="mc${k}" ${m.care?.[k]?'checked':''}>${n}</label>`).join('')}</fieldset>
   <div id="mok" class="note" style="margin:0" hidden><p>Please ask your doctor or clinic what is safe before you start. Until then you will get gentle sessions only.</p><label class="tick"><input type="checkbox" id="mokc" ${m.ok?'checked':''}>They have cleared me for normal training</label></div>
   <button class="go">${D.move?'Save':'See my workouts'}</button>${D.move?'<button type="button" data-g="back">Cancel</button>':''}</form>`}
@@ -615,7 +667,7 @@ let editMove=false;const okBox=()=>{if($('mok'))$('mok').hidden=!($('mcheart').c
 function moveV(){const V=$('view');if(live)return liveV();const m=D.move;if(!m||editMove){V.innerHTML=moveForm();okBox();return}
   const ss=sessions(m),ws=works(),lk=ws.filter(w=>ss.some(s=>s.key===w.r)).at(-1)?.r,ni=(ss.findIndex(s=>s.key===lk)+1)%ss.length,nx=ss[ni],mine=Object.entries(D.routines?.r||{}).filter(x=>x[1]),line=s=>s.ex.map(i=>XB[i].n).join(', ');
   V.innerHTML=`${careful(m)?'<p class="note">These are gentle sessions. Please get the go-ahead from your doctor or clinic before starting, and ask about any limits on lifting your arms.</p>':''}
-  <section><h2>Next up: ${esc(nx.n)}</h2><div style="margin:4px 0 14px">${nx.ex.map((i,q)=>{const x=XB[i];return`<div class="row"><span>${esc(x.n)}<small>${x.lo} to ${x.hi} ${unit(x)}</small></span>${nx.cardio?'':`<button class="txt s" data-g="swap" data-s="${ni}" data-q="${q}" aria-label="Swap ${esc(x.n)}">Swap</button>`}</div>`}).join('')}</div><button class="go" data-g="go" data-s="${ni}">Start</button></section>
+  <section><h2>Next up: ${esc(nx.n)}</h2><div style="margin:4px 0 14px">${nx.ex.map((i,q)=>{const x=XB[i];return`<div class="row"><span>${esc(x.n)}<small>${x.lo} to ${x.hi} ${unit(x)}</small></span>${`<button class="txt s" data-g="swap" data-s="${ni}" data-q="${q}" aria-label="Swap ${esc(x.n)}">Swap</button>`}</div>`}).join('')}</div><button class="go" data-g="go" data-s="${ni}">Start</button></section>
   <section><h2>Rest of your week</h2>${ss.map((s,i)=>i===ni?'':`<button class="row" data-g="go" data-s="${i}"><span>${esc(s.n)}<small>${esc(line(s))}</small></span><b>Start</b></button>`).join('')}</section>
   <section><h2>My workouts</h2>${mine.map(([id,r])=>`<div class="row"><span>${esc(r.n)}<small>${esc(r.x.map(x=>x.n).join(', '))}</small></span><span style="white-space:nowrap"><button class="txt" data-g="drop" data-id="${esc(id)}" aria-label="Remove ${esc(r.n)}">Remove</button><button data-g="mine" data-id="${esc(id)}">Start</button></span></div>`).join('')||'<p class="s" style="margin:6px 0 10px">Start an empty workout, add your own exercises, and save it here when you finish.</p>'}<div class="two" style="margin-top:12px"><button data-g="empty">Empty workout</button><button data-a="ex">Other activity</button></div></section>
   <p class="s">Warm up for five minutes first. Stop if you feel chest pain, faint, or unusually short of breath, and call 112 if it does not pass quickly.</p><button class="txt" data-g="edit" style="margin:8px 0 20px">Change my workout setup</button>`}
@@ -636,7 +688,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(
   if(g==='empty')begin('My workout','',[]);
   if(g==='mine'){const r=D.routines.r[d.id];begin(r.n,'',r.x.map(x=>[x.i,x.n]));live.saved=true;keepLive()}
   if(g==='drop'){const o=clone(D.routines.r[d.id]);put('routines',{r:{[d.id]:null}})&&toast('Removed',()=>put('routines',{r:{[d.id]:o}}))}
-  if(g==='swap'){const s=sessions(D.move)[d.s],x=XB[s.ex[d.q]],l=choices(x.pt,D.move).filter(y=>y.i===x.i||!s.ex.includes(y.i)),n=l[(l.findIndex(y=>y.i===x.i)+1)%l.length],slot=SL[s.k][1].split(' ');let q=-1,c=-1;while(c<+d.q&&q<slot.length){q++;if(choices(slot[q],D.move).length)c++}
+  if(g==='swap'){const s=sessions(D.move)[d.s],x=XB[s.ex[d.q]],l=choices(x.pt,D.move).filter(y=>y.i===x.i||!s.ex.includes(y.i)),n=l[(l.findIndex(y=>y.i===x.i)+1)%l.length],slot=(D.move.feet&&!s.cardio?'agil '+SL[s.k][1]:SL[s.k][1]).split(' ');let q=-1,c=-1;while(c<+d.q&&q<slot.length){q++;if(choices(slot[q],D.move).length)c++}
     if(n&&n.i!==x.i)put('move',{sw:{[s.key+q]:n.i}});else toast('No other option fits your setup. Add equipment in your workout setup for more.')}
   if(g==='edit'){editMove=true;render();scrollTo(0,0)}if(g==='back'){editMove=false;render()}
   if(g==='quit'){const o=live;live=null;keepLive();$('rest').hidden=true;render();toast('Workout discarded',()=>{live=o;keepLive();view='move';render()})}
@@ -649,7 +701,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id==='pq')pickList();if(t.closest('#mf'))okBox();if(t.id==='fm'||t.id==='fe')finCalc();
   const p=d.lk||d.lr;if(p&&live){const[a,b]=p.split(',').map(Number),x=live.x[a],v=t.value;if(d.lr)x.s[b].r=v===''?'':Math.min(999,Math.max(0,num(v)));else{const was=x.s[b].k;x.s[b].k=v===''?'':Math.min(999,Math.max(0,num(v)));for(let j=b+1;j<x.s.length;j++)if(!x.s[j].ok&&(x.s[j].k===was||x.s[j].k==='')){x.s[j].k=x.s[b].k;const el=$(`lk${a}_${j}`);if(el)el.value=x.s[j].k}}keepLive()}});
 document.addEventListener('submit',ev=>{const i=ev.target.id;
-  if(i==='mf'){const care={};for(const k in CARE)care[k]=$('mc'+k).checked;document.activeElement?.blur();if(put('move',{style:$('mst').value,lvl:$('mlv').value,place:$('mpl').value,days:+$('mdy').value,min:+$('mmn').value,care,ok:(care.heart||care.preg)&&$('mokc').checked})){editMove=false;render();scrollTo(0,0)}}
+  if(i==='mf'){const care={};for(const k in CARE)care[k]=$('mc'+k).checked;document.activeElement?.blur();if(put('move',{style:$('mst').value,lvl:$('mlv').value,place:$('mpl').value,days:+$('mdy').value,min:+$('mmn').value,care,feet:$('mft').checked,ok:(care.heart||care.preg)&&$('mokc').checked})){editMove=false;render();scrollTo(0,0)}}
   if(i==='ff'){const c=num($('fc').value)/(kj()?KJ:1),min=num($('fm').value),n=$('fn').value.trim()||live.n;if(!(min>0&&min<=600)){toast('Enter how many minutes it took.');return}
     const w=live.x.map(x=>({i:x.i,n:x.n,u:x.u,s:x.s.filter(s=>s.ok).map(s=>({k:num(s.k),r:num(s.r)}))})).filter(x=>x.s.length),id=newId(),o=live,nw=Object.keys(D).length;
     if(saveDay({[id]:{k:'x',at:Date.now(),n,min,c:Math.round(Math.max(0,c)),r:live.key||'',w}})){if($('fs')?.checked)put('routines',{r:{[newId()]:{n,x:o.x.map(x=>({i:x.i,n:x.n}))}}});live=null;keepLive();$('rest').hidden=true;closeSheet();render();scrollTo(0,0);toast('Workout saved. Nice one!',()=>{saveDay({[id]:null});live=o;keepLive();view='move';render()})}}});
