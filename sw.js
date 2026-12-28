@@ -1,6 +1,6 @@
 // Kos offline support. Bump VERSION when you change any file listed in SHELL.
-const VERSION = 'kos-v4';
-const SHELL = ['./', 'index.html', 'config.js', 'kos-platform.js', 'lib/supabase.js', 'lib/591.supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'kos-v5';
+const SHELL = ['./', 'index.html', 'config.js', 'kos-platform.js', 'lib/supabase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

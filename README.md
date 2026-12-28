@@ -13,7 +13,7 @@ It is an installable web app. It opens full screen from a home screen icon, work
 | `config.js` | Your Supabase project address and public key |
 | `sw.js` | Offline support |
 | `manifest.webmanifest`, `icons/` | Home screen icon and app name |
-| `lib/` | The Supabase browser library (MIT licence), bundled so Kos works offline |
+| `lib/` | The Supabase browser library (MIT licence, version 2.120.0), bundled so Kos works offline |
 | `supabase/schema.sql` | Database tables and security rules |
 | `supabase/functions/kos-ai/` | Server function that calls the AI with your key |
 
